@@ -762,7 +762,7 @@ function fb(t,cb){
 /* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
    Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
    farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
-const APP_VER='2026-12-10e';
+const APP_VER='2026-12-10f';
 function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
 async function checkVersion(){
   try{
@@ -810,7 +810,19 @@ async function loadData(){
   setSrc(src);
   render();
 }
-$('#btnRefresh').addEventListener('click',hardReload);
+$('#btnRefresh').addEventListener('click',()=>{
+  const L=readLocal();
+  if(L && !L.pushed){
+    openModal(`<div class="mh"><h2>Yerel kopya var</h2><button class="close" aria-label="Kapat">&times;</button></div>
+      <p class="muted" style="margin-top:8px">Bu cihazda daha önce <b>Yükle</b> ile seçilmiş ve GitHub'a yazılmamış bir dosya duruyor; panel depodaki güncel veri yerine onu gösteriyor.</p>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn" id="rfDel" type="button">Yerel kopyayı sil, depodakini göster</button>
+        <button class="btn" id="rfKeep" type="button">Sadece yenile</button></div>`);
+    $('#rfDel').addEventListener('click',()=>{ lsDel(LOCAL_KEY); hardReload(); });
+    $('#rfKeep').addEventListener('click',hardReload);
+  } else hardReload();
+});
+$('#srcTag').addEventListener('click',()=>{ const L=readLocal(); if(L&&!L.pushed) $('#btnRefresh').click(); });
 $('#btnBell').addEventListener('click',openReminders);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',async()=>{
