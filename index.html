@@ -355,7 +355,9 @@ function ntHtml(x,cls){
     : `yaklaşık ${ayTxt(Math.max(0.25,x.aralik-x.gecen))} içinde`;
   return `<div class="nt ${cls}"><div class="h"><span class="t">${esc(x.etiket)}</span><span class="who">${esc(x.kisi)}</span></div>
     <div class="l"><b>${ayTxt(x.gecen)}</b> önce bakıldı (${fmtD(x.tarih)}) · ${esc(x.ozet)}</div>
-    <div class="l">İdeali <b>${aralikTxt(x.aralik)}</b> — ${esc(x.neden)}</div>
+    <div class="l">${x.anormal
+      ? `Referans dışı çıktığı için <b>${x.aralik<=1?'~1 ay içinde':ayTxt(x.aralik)+' içinde'}</b> tekrar bakılmalı — ${esc(x.neden)}`
+      : `İdeali <b>${aralikTxt(x.aralik)}</b> — ${esc(x.neden)}`}</div>
     <div class="l">${zaman}</div></div>`;
 }
 function openReminders(){
@@ -759,7 +761,7 @@ function fb(t,cb){
 /* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
    Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
    farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
-const APP_VER='2026-12-10c';
+const APP_VER='2026-12-10d';
 function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
 async function checkVersion(){
   try{
