@@ -4266,8 +4266,8 @@
           "vitamin_d"
         ],
         "normalAy": 12,
-        "anormalAy": 3,
-        "neden": "Yeterliyse yilda bir; dusukse takviye sonrasi ~3 ayda kontrol"
+        "anormalAy": 6,
+        "neden": "Yeterliyse yilda bir; dusukse takviye sonrasi ~6 ayda kontrol"
       },
       "ferritin": {
         "etiket": "Ferritin (demir depolari)",
@@ -4275,8 +4275,8 @@
           "ferritin"
         ],
         "normalAy": 12,
-        "anormalAy": 3,
-        "neden": "Normalse yilda bir yeterli"
+        "anormalAy": 6,
+        "neden": "Normalse yilda bir; dusukse ~6 ayda kontrol"
       },
       "hemogram": {
         "etiket": "Hemogram",
@@ -4289,8 +4289,8 @@
           "mcv"
         ],
         "normalAy": 12,
-        "anormalAy": 6,
-        "neden": "Rutin yillik kontrolun parcasi"
+        "anormalAy": 9,
+        "neden": "Rutin yillik kontrolun parcasi; hafif sapmada ~9 ayda kontrol"
       },
       "b12_folat": {
         "etiket": "B12 / Folat",
@@ -4299,7 +4299,7 @@
           "folat"
         ],
         "normalAy": 24,
-        "anormalAy": 6,
+        "anormalAy": 9,
         "neden": "Normal ve sikayet yoksa 2 yilda bir yeterli"
       },
       "tiroid": {
@@ -4374,8 +4374,8 @@
           "neden": "Hashimoto, Euthyrox kullaniyor: TSH 6 ayda bir"
         },
         "vitamin_d": {
-          "normalAy": 6,
-          "neden": "Takviye dozu degisti (D3 damla); 6 ayda bir kontrol"
+          "normalAy": 9,
+          "neden": "Takviye dozu degisti (D3 damla); ~9 ayda kontrol"
         },
         "seker": {
           "normalAy": 12,
