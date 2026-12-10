@@ -4265,18 +4265,18 @@
         "markerlar": [
           "vitamin_d"
         ],
-        "normalAy": 12,
-        "anormalAy": 6,
-        "neden": "Yeterliyse yilda bir; dusukse takviye sonrasi ~6 ayda kontrol"
+        "normalAy": 24,
+        "anormalAy": 12,
+        "neden": "Normalse 2 yilda bir; dusukse yilda bir kontrol yeterli"
       },
       "ferritin": {
         "etiket": "Ferritin (demir depolari)",
         "markerlar": [
           "ferritin"
         ],
-        "normalAy": 12,
-        "anormalAy": 6,
-        "neden": "Normalse yilda bir; dusukse ~6 ayda kontrol"
+        "normalAy": 24,
+        "anormalAy": 9,
+        "neden": "Normalse 2 yilda bir; dusukse ~9 ayda kontrol"
       },
       "hemogram": {
         "etiket": "Hemogram",
@@ -4288,9 +4288,9 @@
           "rdw",
           "mcv"
         ],
-        "normalAy": 12,
-        "anormalAy": 9,
-        "neden": "Rutin yillik kontrolun parcasi; hafif sapmada ~9 ayda kontrol"
+        "normalAy": 24,
+        "anormalAy": 12,
+        "neden": "Genc saglikli eriskinde 2 yilda bir; hafif sapmada yilda bir"
       },
       "b12_folat": {
         "etiket": "B12 / Folat",
@@ -4298,9 +4298,9 @@
           "b12",
           "folat"
         ],
-        "normalAy": 24,
-        "anormalAy": 9,
-        "neden": "Normal ve sikayet yoksa 2 yilda bir yeterli"
+        "normalAy": 36,
+        "anormalAy": 12,
+        "neden": "Normalse 3 yilda bir; dusukse yilda bir"
       },
       "tiroid": {
         "etiket": "Tiroid (TSH)",
@@ -4308,9 +4308,9 @@
           "tsh",
           "st4"
         ],
-        "normalAy": 24,
-        "anormalAy": 6,
-        "neden": "Tiroid hastaligi yoksa ve normalse 2 yilda bir yeterli"
+        "normalAy": 60,
+        "anormalAy": 12,
+        "neden": "Tiroid hastaligi yoksa rutin gerekmez (~5 yilda bir); anormalse yilda bir"
       },
       "karaciger": {
         "etiket": "Karaciger enzimleri",
@@ -4319,9 +4319,9 @@
           "ast",
           "ggt"
         ],
-        "normalAy": 12,
-        "anormalAy": 6,
-        "neden": "Normalse yilda bir"
+        "normalAy": 24,
+        "anormalAy": 12,
+        "neden": "Normalse 2 yilda bir; yuksekse yilda bir"
       },
       "bobrek": {
         "etiket": "Bobrek (kreatinin)",
@@ -4329,9 +4329,9 @@
           "kreatinin",
           "egfr"
         ],
-        "normalAy": 24,
+        "normalAy": 36,
         "anormalAy": 12,
-        "neden": "Genc ve saglikli eriskinde 1-2 yilda bir"
+        "neden": "Genc saglikli eriskinde 3 yilda bir"
       },
       "lipid": {
         "etiket": "Kolesterol paneli",
@@ -4342,8 +4342,8 @@
           "trigliserit"
         ],
         "normalAy": 60,
-        "anormalAy": 12,
-        "neden": "Genc eriskinde normalse ~5 yilda bir; yuksekse yilda bir"
+        "anormalAy": 24,
+        "neden": "Normalse 5 yilda bir; sinirdaysa 2 yilda bir"
       },
       "seker": {
         "etiket": "Kan sekeri (HbA1c / aclik)",
@@ -4353,7 +4353,7 @@
         ],
         "normalAy": 36,
         "anormalAy": 12,
-        "neden": "Normalse ~3 yilda bir; sinirdaysa yilda bir"
+        "neden": "Normalse 3 yilda bir; sinirdaysa yilda bir"
       },
       "idrar": {
         "etiket": "Tam idrar",
@@ -4362,39 +4362,40 @@
           "idrar_eritrosit"
         ],
         "normalAy": null,
-        "anormalAy": 1,
+        "anormalAy": 3,
         "neden": "Rutin takip gerekmez; tek seferlik kontrol idrar tetkiki yeterli, normal cikarsa hatirlatma kalkar"
       }
     },
     "kisiler": {
       "muhammed": {
         "tiroid": {
-          "normalAy": 6,
+          "normalAy": 12,
           "anormalAy": 3,
-          "neden": "Hashimoto, Euthyrox kullaniyor: TSH 6 ayda bir"
+          "neden": "Hashimoto, Euthyrox: doz sabitse yilda bir; TSH bozuksa doz ayari icin 3 ayda"
         },
         "vitamin_d": {
-          "normalAy": 9,
-          "neden": "Takviye dozu degisti (D3 damla); ~9 ayda kontrol"
+          "normalAy": 12,
+          "neden": "Takviye kullaniyor: yilda bir"
         },
         "seker": {
           "normalAy": 12,
           "neden": "Daha once prediyabet araligindaydi (HbA1c 6.0): yilda bir"
         },
         "karaciger": {
-          "normalAy": 6,
-          "anormalAy": 6,
-          "neden": "Yagli karaciger, ALT yuksek: 6 ayda bir"
+          "normalAy": 12,
+          "anormalAy": 12,
+          "neden": "Yagli karaciger, ALT yuksek: yilda bir"
         },
         "lipid": {
-          "normalAy": 12,
-          "neden": "LDL sinirda, yagli karaciger: yilda bir"
+          "normalAy": 24,
+          "anormalAy": 24,
+          "neden": "LDL sinirda: 2 yilda bir"
         },
         "karaciger_usg": {
           "etiket": "Batin USG (karaciger)",
           "goruntuleme": "batin USG|abdomen USG",
-          "normalAy": 12,
-          "neden": "Grade 2 hepatosteatoz: yilda bir USG"
+          "normalAy": 24,
+          "neden": "Hepatosteatoz: 2 yilda bir USG"
         }
       },
       "melis": {
@@ -4404,8 +4405,8 @@
             "dhea_s"
           ],
           "normalAy": null,
-          "anormalAy": 12,
-          "neden": "Yuksek cikmisti; yilda bir kontrol (hekim aksini soylemediyse)"
+          "anormalAy": 24,
+          "neden": "Yuksek cikmisti; 2 yilda bir kontrol (hekim aksini soylemediyse)"
         }
       }
     }
