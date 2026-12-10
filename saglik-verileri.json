@@ -34,7 +34,8 @@
       "kisiler.*.notlar": "[{ tarih, metin, tahlil? }] - tahlil:true olan notun tarihi 'son tahlil' hesabina girer (sayisal marker uretmeyen tahliller icin, ornek: tam idrar)",
       "kisiler.*.goruntuleme": "OPSIYONEL. [{ tarih, tarihTahmini (bool), tetkik, kurum, klinik, protokol, sonuc, bulgular }] - USG/BT/endoskopi raporlari",
       "kisiler.*.aileOykusu": "OPSIYONEL. string[] - aile hastalik oykusu",
-      "kisiler.*.boy": "OPSIYONEL. cm cinsinden number"
+      "kisiler.*.boy": "OPSIYONEL. cm cinsinden number",
+      "kontrolPlani": "OPSIYONEL. Bildirim kurallari: varsayilan.<grup> = { etiket, markerlar[] veya goruntuleme (regex), normalAy, anormalAy (null = takip yok), neden }; kisiler.<kisi>.<grup> varsayilanin ustune yazar veya yeni grup ekler"
     }
   },
   "meta": {
@@ -4254,6 +4255,159 @@
           "tahlil": true
         }
       ]
+    }
+  },
+  "kontrolPlani": {
+    "aciklama": "Bildirimler icin kontrol araliklari (ay). Bir grubun son olcumu normalse normalAy, referans disindaysa anormalAy kullanilir; null = o durumda takip edilmez. Kisiye ozel satirlar varsayilanin ustune yazar. Genel oneridir; hekimin soyledigi aralik onceliklidir.",
+    "varsayilan": {
+      "vitamin_d": {
+        "etiket": "D Vitamini",
+        "markerlar": [
+          "vitamin_d"
+        ],
+        "normalAy": 12,
+        "anormalAy": 3,
+        "neden": "Yeterliyse yilda bir; dusukse takviye sonrasi ~3 ayda kontrol"
+      },
+      "ferritin": {
+        "etiket": "Ferritin (demir depolari)",
+        "markerlar": [
+          "ferritin"
+        ],
+        "normalAy": 12,
+        "anormalAy": 3,
+        "neden": "Normalse yilda bir yeterli"
+      },
+      "hemogram": {
+        "etiket": "Hemogram",
+        "markerlar": [
+          "hgb",
+          "wbc",
+          "plt",
+          "eozinofil",
+          "rdw",
+          "mcv"
+        ],
+        "normalAy": 12,
+        "anormalAy": 6,
+        "neden": "Rutin yillik kontrolun parcasi"
+      },
+      "b12_folat": {
+        "etiket": "B12 / Folat",
+        "markerlar": [
+          "b12",
+          "folat"
+        ],
+        "normalAy": 24,
+        "anormalAy": 6,
+        "neden": "Normal ve sikayet yoksa 2 yilda bir yeterli"
+      },
+      "tiroid": {
+        "etiket": "Tiroid (TSH)",
+        "markerlar": [
+          "tsh",
+          "st4"
+        ],
+        "normalAy": 24,
+        "anormalAy": 6,
+        "neden": "Tiroid hastaligi yoksa ve normalse 2 yilda bir yeterli"
+      },
+      "karaciger": {
+        "etiket": "Karaciger enzimleri",
+        "markerlar": [
+          "alt",
+          "ast",
+          "ggt"
+        ],
+        "normalAy": 12,
+        "anormalAy": 6,
+        "neden": "Normalse yilda bir"
+      },
+      "bobrek": {
+        "etiket": "Bobrek (kreatinin)",
+        "markerlar": [
+          "kreatinin",
+          "egfr"
+        ],
+        "normalAy": 24,
+        "anormalAy": 12,
+        "neden": "Genc ve saglikli eriskinde 1-2 yilda bir"
+      },
+      "lipid": {
+        "etiket": "Kolesterol paneli",
+        "markerlar": [
+          "ldl",
+          "hdl",
+          "kolesterol",
+          "trigliserit"
+        ],
+        "normalAy": 60,
+        "anormalAy": 12,
+        "neden": "Genc eriskinde normalse ~5 yilda bir; yuksekse yilda bir"
+      },
+      "seker": {
+        "etiket": "Kan sekeri (HbA1c / aclik)",
+        "markerlar": [
+          "hba1c",
+          "glukoz"
+        ],
+        "normalAy": 36,
+        "anormalAy": 12,
+        "neden": "Normalse ~3 yilda bir; sinirdaysa yilda bir"
+      },
+      "idrar": {
+        "etiket": "Tam idrar",
+        "markerlar": [
+          "idrar_lokosit",
+          "idrar_eritrosit"
+        ],
+        "normalAy": null,
+        "anormalAy": 1,
+        "neden": "Rutin takip gerekmez; anormal ciktiysa birkac hafta icinde kontrol idrar tetkiki"
+      }
+    },
+    "kisiler": {
+      "muhammed": {
+        "tiroid": {
+          "normalAy": 6,
+          "anormalAy": 3,
+          "neden": "Hashimoto, Euthyrox kullaniyor: TSH 6 ayda bir"
+        },
+        "vitamin_d": {
+          "normalAy": 6,
+          "neden": "Takviye dozu degisti (D3 damla); 6 ayda bir kontrol"
+        },
+        "seker": {
+          "normalAy": 12,
+          "neden": "Daha once prediyabet araligindaydi (HbA1c 6.0): yilda bir"
+        },
+        "karaciger": {
+          "normalAy": 6,
+          "anormalAy": 6,
+          "neden": "Yagli karaciger, ALT yuksek: 6 ayda bir"
+        },
+        "lipid": {
+          "normalAy": 12,
+          "neden": "LDL sinirda, yagli karaciger: yilda bir"
+        },
+        "karaciger_usg": {
+          "etiket": "Batin USG (karaciger)",
+          "goruntuleme": "batin USG|abdomen USG",
+          "normalAy": 12,
+          "neden": "Grade 2 hepatosteatoz: yilda bir USG"
+        }
+      },
+      "melis": {
+        "hormon": {
+          "etiket": "DHEA-SO4",
+          "markerlar": [
+            "dhea_s"
+          ],
+          "normalAy": null,
+          "anormalAy": 12,
+          "neden": "Yuksek cikmisti; yilda bir kontrol (hekim aksini soylemediyse)"
+        }
+      }
     }
   }
 }

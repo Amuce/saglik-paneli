@@ -34,6 +34,20 @@
   .wrap{max-width:var(--wrapw);margin:0 auto;padding:0 16px}
   header{max-width:var(--wrapw);margin:0 auto;padding:22px 16px 0}
   .brand{display:flex;align-items:center;gap:9px}
+  .bell{margin-left:auto;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:50%;width:40px;height:40px;display:grid;place-items:center;cursor:pointer;color:var(--ink);-webkit-tap-highlight-color:transparent}
+  .bell svg{width:20px;height:20px}
+  .bell .badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#E5372C;color:#fff;font-size:11px;font-weight:700;line-height:19px;text-align:center;box-shadow:0 0 0 2px var(--paper)}
+  .bell .badge[hidden]{display:none}
+  .nt{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:9px;background:var(--surface)}
+  .nt.due{border-left:4px solid var(--bad)}
+  .nt.soon{border-left:4px solid var(--warn)}
+  .nt .h{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .nt .t{font-weight:600;font-size:14px}
+  .nt .who{font-size:11px;font-weight:600;color:var(--teal);background:var(--teal-soft);border-radius:20px;padding:2px 8px;white-space:nowrap}
+  .nt .l{font-size:12.5px;color:var(--ink-soft);margin-top:4px;line-height:1.45}
+  .nt .l b{color:var(--ink)}
+  .nt .late{color:var(--bad);font-weight:600}
+  .nsec{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin-top:16px}
   .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none}
   h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
   .sub{color:var(--ink-soft);font-size:12px;margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -171,7 +185,12 @@
 </head>
 <body data-view="auto">
 <header>
-  <div class="brand"><span class="dot"></span><h1>Sağlık Paneli</h1></div>
+  <div class="brand"><span class="dot"></span><h1>Sağlık Paneli</h1>
+    <button class="bell" id="btnBell" type="button" aria-label="Bildirimler">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1l-2-2z"/></svg>
+      <span class="badge" id="bellBadge" hidden>0</span>
+    </button>
+  </div>
   <div class="sub">
     <div class="lastTests" id="lastTests"></div>
     <span class="src" id="srcTag">—</span>
@@ -272,6 +291,79 @@ function renderLastTests(){
     const t=lastTestDate(p);
     return `<div>${esc(p.ad)} · son tahlil <b>${t?fmtD(t):'—'}</b>${t?` <span class="ago">(${rel(t)})</span>`:''}</div>`;
   }).join('');
+}
+/* ================= Kontrol hatirlatmalari (bildirim) ================= */
+const MS_AY=30.44*86400000;
+function monthsSince(t){ const d=parseD(t); return d? (Date.now()-d)/MS_AY : null; }
+function ayTxt(m){ const r=Math.round(m); if(r<1) return Math.max(1,Math.round(m*4.35))+' hafta'; if(r<24) return r+' ay'; const y=Math.floor(r/12), k=r%12; return y+' yıl'+(k?' '+k+' ay':''); }
+function aralikTxt(a){ return a<1? Math.round(a*4.35)+' haftada bir' : a===1?'ayda bir' : a%12===0? (a===12?'yılda bir':(a/12)+' yılda bir') : a+' ayda bir'; }
+function planFor(key){
+  const kp=DATA.kontrolPlani||{}, base=kp.varsayilan||{}, own=(kp.kisiler||{})[key]||{};
+  const out={};
+  Object.keys(base).forEach(g=>out[g]={...base[g]});
+  Object.keys(own).forEach(g=>out[g]={...(out[g]||{}),...own[g]});
+  return out;
+}
+function evalGroup(p,g){
+  if(g.goruntuleme){
+    const re=new RegExp(g.goruntuleme,'i');
+    const last=(p.goruntuleme||[]).filter(x=>re.test(x.tetkik||'')&&parseD(x.tarih)).map(x=>x.tarih).sort().pop();
+    return last? {tarih:last, anormal:false, ozet:'son tetkik'} : null;
+  }
+  let lastT=null, anormal=false, ozet='';
+  (g.markerlar||[]).forEach(k=>{
+    const m=(p.markerlar||{})[k], L=latest(m); if(!L) return;
+    if(!lastT||L.tarih>lastT) lastT=L.tarih;
+  });
+  if(!lastT) return null;
+  // Durum: grubun son olcum gunundeki (veya en guncel) degerlerden biri referans disi mi?
+  (g.markerlar||[]).forEach(k=>{
+    const m=(p.markerlar||{})[k], L=latest(m); if(!L) return;
+    const v=num(L.deger), b=bounds(m,L), s=stat(v,b.lo,b.hi);
+    if(s.c==='low'||s.c==='high'){ if(!anormal) ozet=`${m.etiket||k} ${v} (${s.t.toLowerCase()})`; anormal=true; }
+    else if(!ozet && k===g.markerlar[0]) ozet=`${m.etiket||k} ${v}`;
+  });
+  if(!ozet){ const k=g.markerlar.find(k=>latest((p.markerlar||{})[k])); const m=p.markerlar[k]; ozet=`${m.etiket||k} ${num(latest(m).deger)}`; }
+  return {tarih:lastT, anormal, ozet};
+}
+function computeReminders(){
+  const due=[], soon=[];
+  Object.entries(DATA.kisiler||{}).forEach(([key,p])=>{
+    const plan=planFor(key);
+    Object.values(plan).forEach(g=>{
+      const e=evalGroup(p,g); if(!e) return;
+      const aralik=e.anormal? g.anormalAy : g.normalAy;
+      if(aralik==null) return;
+      const gecen=monthsSince(e.tarih); if(gecen==null) return;
+      const item={kisi:p.ad, etiket:g.etiket||'', neden:g.neden||'', aralik, gecen, gec:gecen-aralik, oran:gecen/aralik, ...e};
+      if(gecen>=aralik) due.push(item);
+      else if(aralik-gecen<=1) soon.push(item);
+    });
+  });
+  due.sort((a,b)=>(b.anormal-a.anormal)||(b.oran-a.oran));
+  soon.sort((a,b)=>(a.aralik-a.gecen)-(b.aralik-b.gecen));
+  return {due,soon};
+}
+function renderBell(){
+  const {due}=computeReminders(), b=$('#bellBadge');
+  b.textContent=due.length; b.hidden=due.length===0;
+  $('#btnBell').setAttribute('aria-label','Bildirimler'+(due.length?` (${due.length} yeni)`:''));
+}
+function ntHtml(x,cls){
+  const zaman = cls==='due'
+    ? `<span class="late">${x.gec<0.5?'kontrol zamanı geldi':ayTxt(x.gec)+' gecikti'}</span>`
+    : `yaklaşık ${ayTxt(Math.max(0.25,x.aralik-x.gecen))} içinde`;
+  return `<div class="nt ${cls}"><div class="h"><span class="t">${esc(x.etiket)}</span><span class="who">${esc(x.kisi)}</span></div>
+    <div class="l"><b>${ayTxt(x.gecen)}</b> önce bakıldı (${fmtD(x.tarih)}) · ${esc(x.ozet)}</div>
+    <div class="l">İdeali <b>${aralikTxt(x.aralik)}</b> — ${esc(x.neden)}</div>
+    <div class="l">${zaman}</div></div>`;
+}
+function openReminders(){
+  const {due,soon}=computeReminders();
+  openModal(`<div class="mh"><h2>Bildirimler</h2><button class="close" aria-label="Kapat">&times;</button></div>
+    ${due.length?`<div class="nsec">Zamanı geçenler · ${due.length}</div>${due.map(x=>ntHtml(x,'due')).join('')}`:'<p class="muted" style="margin-top:10px">Zamanı gelen kontrol yok 👍</p>'}
+    ${soon.length?`<div class="nsec">Önümüzdeki 1 ay</div>${soon.map(x=>ntHtml(x,'soon')).join('')}`:''}
+    <p class="muted" style="margin-top:14px;font-size:11.5px">Genel öneridir; hekiminizin söylediği aralık önceliklidir. Aralıklar JSON'daki <b>kontrolPlani</b> alanından değiştirilebilir.</p>`);
 }
 function ageDays(s){ const d=parseD(s); return d? Math.round((new Date()-d)/86400000) : null; }
 function sortRows(a){ return [...(a||[])].filter(r=>parseD(r.tarih)&&num(r.deger)!==null)
@@ -504,6 +596,7 @@ function renderFamily(){
 }
 function render(){
   renderLastTests();
+  renderBell();
   setGhState();
   renderPeople(); renderMarkers(); renderImaging(); renderFamily(); renderMeds(); renderWeight(); renderNotes();
 }
@@ -666,7 +759,7 @@ function fb(t,cb){
 /* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
    Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
    farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
-const APP_VER='2026-12-10b';
+const APP_VER='2026-12-10c';
 function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
 async function checkVersion(){
   try{
@@ -715,6 +808,7 @@ async function loadData(){
   render();
 }
 $('#btnRefresh').addEventListener('click',hardReload);
+$('#btnBell').addEventListener('click',openReminders);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); return; }
