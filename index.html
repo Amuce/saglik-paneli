@@ -2,6 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -39,6 +42,8 @@
   .lastTests b{color:var(--ink)}
   .lastTests .ago{font-family:var(--mono);font-size:10.5px;opacity:.8}
   .src{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line)}
+  .rbtn{font:inherit;font-size:11.5px;color:var(--teal);background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:2px 9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .rbtn:active{opacity:.6}
   .lnk{font:inherit;font-size:11.5px;color:var(--teal);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;-webkit-tap-highlight-color:transparent}
 
   .people{display:flex;gap:8px;margin:16px 0 4px}
@@ -171,6 +176,7 @@
     <div class="lastTests" id="lastTests"></div>
     <span class="src" id="srcTag">—</span>
     <button class="lnk" id="btnCfg" type="button">GitHub yedeği: <b id="ghState">kapalı</b></button>
+    <button class="rbtn" id="btnRefresh" type="button" aria-label="Sayfayı yenile">↻ Yenile</button>
   </div>
 </header>
 
@@ -657,8 +663,29 @@ function fb(t,cb){
 }
 
 /* ---------- boot ---------- */
-(async function(){
+/* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
+   Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
+   farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
+const APP_VER='2026-12-10b';
+function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
+async function checkVersion(){
+  try{
+    const r=await fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return false;
+    const m=(await r.text()).match(/const APP_VER='([^']+)'/);
+    if(m && m[1]!==APP_VER){
+      // Dongu korumasi: ayni surum icin 2 dk icinde ikinci kez yenileme yapma
+      let g=null; try{ g=JSON.parse(sessionStorage.getItem('verReload')); }catch(_){}
+      if(g && g.v===m[1] && Date.now()-g.t<120000) return false;
+      try{ sessionStorage.setItem('verReload',JSON.stringify({v:m[1],t:Date.now()})); }catch(_){}
+      hardReload(); return true;
+    }
+  }catch(_){}
+  return false;
+}
+async function loadData(){
   let src='veri yok', remote=null, remoteSrc='', ghErr=null;
+  DATA=null;
   if(ghOn()){
     try{ remote=await ghPull(); if(remote) remoteSrc='GitHub'; }
     catch(e){ ghErr=e.message; }
@@ -683,9 +710,22 @@ function fb(t,cb){
   if(!DATA) DATA=JSON.parse(JSON.stringify(EMBEDDED));
   if(ghErr) setTimeout(()=>toast('GitHub okunamadı: '+ghErr,4500),300);
 
-  current=Object.keys(DATA.kisiler)[0];
+  if(!current || !DATA.kisiler[current]) current=Object.keys(DATA.kisiler)[0];
   setSrc(src);
   render();
+}
+$('#btnRefresh').addEventListener('click',hardReload);
+let hiddenAt=0;
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState==='hidden'){ hiddenAt=Date.now(); return; }
+  if(hiddenAt && Date.now()-hiddenAt>30000){            // 30 sn'den uzun arka planda kaldiysa
+    if(!(await checkVersion())){ await loadData(); toast('Güncellendi'); }
+  }
+});
+window.addEventListener('pageshow',e=>{ if(e.persisted) checkVersion().then(ch=>{ if(!ch) loadData(); }); });
+(async function(){
+  if(await checkVersion()) return;
+  await loadData();
 })();
 </script>
 </body>
