@@ -241,7 +241,6 @@
       <button class="vbtn" data-v="mobile" aria-pressed="false">Mobil</button>
       <button class="vbtn" data-v="desktop" aria-pressed="false">Masaüstü</button>
     </div>
-    <button class="btn" id="btnDl">İndir</button>
     <button class="btn primary" id="btnSum">Özet</button>
   </div>
 </div>
@@ -581,12 +580,6 @@ function validate(j){
   if(!Object.keys(j.kisiler).length) throw new Error('kisiler boş');
   return true;
 }
-$('#btnDl').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
-  const a=document.createElement('a'), url=URL.createObjectURL(blob);
-  a.href=url; a.download='saglik-verileri.json'; document.body.appendChild(a); a.click();
-  a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); toast('JSON indirildi');
-});
 $('#btnSum').addEventListener('click',()=>{
   let o='SAĞLIK ÖZETİ — '+new Date().toISOString().slice(0,10)+'\n';
   Object.values(DATA.kisiler).forEach(p=>{
@@ -625,7 +618,7 @@ function fb(t,cb){
 /* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
    Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
    farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
-const APP_VER='2026-12-10g';
+const APP_VER='2026-12-10h';
 function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
 async function checkVersion(){
   try{

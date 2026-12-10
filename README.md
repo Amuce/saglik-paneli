@@ -23,7 +23,6 @@ Repo private ise Pages, GitHub'ın ücretli planlarında çalışır. Sağlık v
 - **Oto / Mobil / Masaüstü** — görünüm modu. Oto ekran genişliğine göre kendisi ayarlar; istersen elle sabitle
 - **Zil** — kontrol zamanı gelen tahliller (aralıklar JSON'daki `kontrolPlani` alanında)
 - **↻ Yenile** — sayfayı ve veriyi önbelleği atlayarak yeniden yükler
-- **İndir** — mevcut veriyi JSON olarak indir
 - **Özet** — tüm son değerleri panoya kopyalar; bir LLM'e yapıştırıp değerlendirme isteyebilirsin
 
 Veri bu depodaki `saglik-verileri.json` dosyasındadır; panel açılırken her seferinde onu okur, token gerekmez. Veriyi güncellemek için bu dosyayı depoda değiştirmek (commit) yeterli; panelden yükleme/yazma yoktur.
