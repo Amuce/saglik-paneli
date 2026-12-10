@@ -4362,7 +4362,7 @@
           "idrar_eritrosit"
         ],
         "normalAy": null,
-        "anormalAy": 3,
+        "anormalAy": 4,
         "neden": "Rutin takip gerekmez; tek seferlik kontrol idrar tetkiki yeterli, normal cikarsa hatirlatma kalkar"
       }
     },
@@ -4370,8 +4370,8 @@
       "muhammed": {
         "tiroid": {
           "normalAy": 12,
-          "anormalAy": 3,
-          "neden": "Hashimoto, Euthyrox: doz sabitse yilda bir; TSH bozuksa doz ayari icin 3 ayda"
+          "anormalAy": 4,
+          "neden": "Hashimoto, Euthyrox: doz sabitse yilda bir; TSH bozuksa doz ayari icin 4 ayda"
         },
         "vitamin_d": {
           "normalAy": 12,
