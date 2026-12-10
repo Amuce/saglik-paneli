@@ -194,7 +194,6 @@
   <div class="sub">
     <div class="lastTests" id="lastTests"></div>
     <span class="src" id="srcTag">—</span>
-    <button class="lnk" id="btnCfg" type="button">GitHub yedeği: <b id="ghState">kapalı</b></button>
     <button class="rbtn" id="btnRefresh" type="button" aria-label="Sayfayı yenile">↻ Yenile</button>
   </div>
 </header>
@@ -242,12 +241,10 @@
       <button class="vbtn" data-v="mobile" aria-pressed="false">Mobil</button>
       <button class="vbtn" data-v="desktop" aria-pressed="false">Masaüstü</button>
     </div>
-    <button class="btn" id="btnLoad">Yükle</button>
     <button class="btn" id="btnDl">İndir</button>
     <button class="btn primary" id="btnSum">Özet</button>
   </div>
 </div>
-<input type="file" id="fileIn" class="file-in" accept="application/json,.json">
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Detay"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -256,7 +253,7 @@
 "use strict";
 
 /* ---------- fallback data (file:// veya fetch basarisiz oldugunda) ---------- */
-const EMBEDDED = {"meta":{"sonGuncelleme":""},"kisiler":{"bos":{"ad":"Veri yok","majorler":[],"markerlar":{},"notlar":[{"tarih":"","metin":"Henüz veri yüklenmedi. GitHub yedeği ayarlıysa sayfayı yenile; değilse altta Yükle ile JSON dosyasını seç."}]}}};
+const EMBEDDED = {"meta":{"sonGuncelleme":""},"kisiler":{"bos":{"ad":"Veri yok","majorler":[],"markerlar":{},"notlar":[{"tarih":"","metin":"Veri okunamadı. İnternet bağlantısını kontrol edip Yenile'ye bas."}]}}};
 
 let DATA=null, current=null;
 const $=s=>document.querySelector(s);
@@ -386,73 +383,11 @@ function stat(v,lo,hi){
 const colorOf=c=>c==='good'?'var(--good)':c==='low'?'var(--warn)':c==='high'?'var(--bad)':'var(--ink-soft)';
 function toast(msg,ms){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),ms||2000); }
 
-/* ================= GitHub senkron + yerel yedek ================= */
-const GH_KEY='saglikGhCfg';      // { token, repo, path, branch }
-const LOCAL_KEY='saglikYerelKopya'; // { t: jsonMetni, at: zaman, pushed: bool }
-const GH_DEFAULT={repo:'amuce/saglik-paneli', path:'saglik-verileri.json', branch:'main'};
-
-function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(_){ return null; } }
-function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }catch(_){ return false; } }
+/* ---------- yardimcilar ---------- */
 function lsDel(k){ try{ localStorage.removeItem(k); }catch(_){} }
-
-function ghCfg(){ const c=lsGet(GH_KEY); return c&&c.token? {...GH_DEFAULT,...c} : null; }
-function ghOn(){ return !!ghCfg(); }
-function b64utf8(str){
-  const bytes=new TextEncoder().encode(str);
-  let s=''; for(const b of bytes) s+=String.fromCharCode(b);
-  return btoa(s);
-}
-function ghHeaders(c){
-  return {'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-}
-async function ghPush(jsonText,mesaj){
-  const c=ghCfg(); if(!c) throw new Error('GitHub yedeği kapalı (token yok)');
-  const url='https://api.github.com/repos/'+c.repo+'/contents/'+c.path;
-  const h=ghHeaders(c);
-  let sha=null;
-  const g=await fetch(url+'?ref='+encodeURIComponent(c.branch)+'&nc='+Date.now(),{headers:h,cache:'no-store'});
-  if(g.ok){ const j=await g.json(); sha=j.sha; }
-  else if(g.status===401) throw new Error('Token geçersiz veya süresi dolmuş (401)');
-  else if(g.status===403) throw new Error('Token bu depo için yetkisiz (403)');
-  else if(g.status!==404) throw new Error('GitHub okuma hatası '+g.status);
-  const body={message:mesaj||('Saglik verisi guncellendi '+new Date().toISOString().slice(0,10)),content:b64utf8(jsonText),branch:c.branch};
-  if(sha) body.sha=sha;
-  const r=await fetch(url,{method:'PUT',headers:{...h,'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok){
-    let d=''; try{ d=(await r.json()).message||''; }catch(_){}
-    throw new Error('GitHub yazma hatası '+r.status+(d?' — '+d:''));
-  }
-  return true;
-}
-// Gizli depodaki JSON'u token ile okur. Dosya yoksa null doner.
-async function ghPull(){
-  const c=ghCfg(); if(!c) return null;
-  const r=await fetch('https://api.github.com/repos/'+c.repo+'/contents/'+c.path+'?ref='+encodeURIComponent(c.branch)+'&nc='+Date.now(),
-    {headers:{...ghHeaders(c),'Accept':'application/vnd.github.raw+json'},cache:'no-store'});
-  if(r.status===404) return null;
-  if(r.status===401) throw new Error('Token geçersiz veya süresi dolmuş (401)');
-  if(r.status===403) throw new Error('Token bu depo için yetkisiz (403)');
-  if(!r.ok) throw new Error('GitHub okuma hatası '+r.status);
-  const j=JSON.parse(await r.text()); validate(j); return j;
-}
-async function ghTest(){
-  const c=ghCfg(); if(!c) throw new Error('Önce token gir');
-  const r=await fetch('https://api.github.com/repos/'+c.repo+'/contents/'+c.path+'?ref='+encodeURIComponent(c.branch)+'&nc='+Date.now(),
-    {headers:ghHeaders(c),cache:'no-store'});
-  if(r.status===200) return 'Bağlantı tamam, dosya bulundu';
-  if(r.status===404) return 'Bağlantı tamam ama dosya yok — ilk yazmada oluşturulur';
-  if(r.status===401) throw new Error('Token geçersiz (401)');
-  if(r.status===403) throw new Error('Yetki yok (403) — token izinlerini kontrol et');
-  throw new Error('Hata '+r.status);
-}
-const norm=o=>JSON.stringify(o);
-function saveLocal(obj,pushed){ lsSet(LOCAL_KEY,{t:JSON.stringify(obj),at:Date.now(),pushed:!!pushed}); }
-function readLocal(){
-  const l=lsGet(LOCAL_KEY); if(!l||!l.t) return null;
-  try{ const j=JSON.parse(l.t); validate(j); return {...l,json:j}; }catch(_){ return null; }
-}
+// Eski surumden kalan GitHub token'i ve yerel kopyayi temizle (artik kullanilmiyor)
+lsDel('saglikGhCfg'); lsDel('saglikYerelKopya');
 function setSrc(txt){ $('#srcTag').textContent=txt; }
-function setGhState(){ $('#ghState').textContent = ghOn()? 'açık' : 'kapalı'; }
 
 /* ---------- gauge ---------- */
 function gauge(v,lo,hi){
@@ -600,7 +535,6 @@ function renderFamily(){
 function render(){
   renderLastTests();
   renderBell();
-  setGhState();
   renderPeople(); renderMarkers(); renderImaging(); renderFamily(); renderMeds(); renderWeight(); renderNotes();
 }
 
@@ -635,57 +569,6 @@ function closeModal(){
 $('#modalBg').addEventListener('click',e=>{ if(e.target.id==='modalBg') closeModal(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#modalBg').classList.contains('open')) closeModal(); });
 
-/* ---------- GitHub ayar ekrani ---------- */
-function openSettings(){
-  const c=lsGet(GH_KEY)||{}, L=readLocal();
-  openModal(`<div class="mh"><h2>GitHub yedeği</h2><button class="close" aria-label="Kapat">&times;</button></div>
-    <p class="muted">Açıkken JSON yüklediğin anda dosya depoya da yazılır. Sadece bakmak için token gerekmez; yükleme yapacağın cihaza bir kez gir.</p>
-    <div class="fld"><label>Fine-grained token (Contents: Read and write)</label>
-      <input id="cfgToken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_..." value="${esc(c.token||'')}"></div>
-    <div class="fld"><label>Depo</label><input id="cfgRepo" spellcheck="false" value="${esc(c.repo||GH_DEFAULT.repo)}"></div>
-    <div class="fld"><label>Dosya yolu</label><input id="cfgPath" spellcheck="false" value="${esc(c.path||GH_DEFAULT.path)}"></div>
-    <div class="fld"><label>Branch</label><input id="cfgBranch" spellcheck="false" value="${esc(c.branch||GH_DEFAULT.branch)}"></div>
-    <div class="warnbox"><b>Token yalnızca bu cihazın tarayıcısında saklanır</b>, sayfanın koduna yazılmaz. Yine de tokene sadece bu depo için <b>Contents: Read and write</b> izni ver, başka izin verme. Cihazı biri kullanabiliyorsa tokeni sil.</div>
-    <div class="mrow">
-      <button class="btn primary" id="cfgSave">Kaydet ve test et</button>
-      <button class="btn" id="cfgPush">Şu anki veriyi yaz</button>
-    </div>
-    <div class="mrow">
-      <button class="btn" id="cfgDelToken">Tokeni sil</button>
-      <button class="btn" id="cfgDelLocal">Yerel kopyayı sil</button>
-    </div>
-    <div class="stat-line" id="cfgStat">${L?('Yerel kopya var · '+new Date(L.at).toLocaleString('tr-TR')+(L.pushed?' · GitHub\'a yazıldı':' · GitHub\'a yazılmadı')):'Yerel kopya yok.'}</div>`);
-
-  const readForm=()=>({
-    token:$('#cfgToken').value.trim(),
-    repo:$('#cfgRepo').value.trim()||GH_DEFAULT.repo,
-    path:$('#cfgPath').value.trim().replace(/^\/+/,'')||GH_DEFAULT.path,
-    branch:$('#cfgBranch').value.trim()||GH_DEFAULT.branch
-  });
-  const say=t=>{ $('#cfgStat').textContent=t; };
-
-  $('#cfgSave').addEventListener('click',async()=>{
-    const f=readForm();
-    if(!f.token){ say('Token boş.'); return; }
-    lsSet(GH_KEY,f); setGhState();
-    say('Test ediliyor…');
-    try{ say(await ghTest()); }catch(e){ say('Hata: '+e.message); }
-  });
-  $('#cfgPush').addEventListener('click',async()=>{
-    if(!ghOn()){ say('Önce tokeni kaydet.'); return; }
-    say('Yazılıyor…');
-    try{
-      const txt=JSON.stringify(DATA,null,2);
-      await ghPush(txt,'Saglik verisi guncellendi (panel)');
-      saveLocal(DATA,true); setSrc('GitHub\'a yazıldı'); say('Yazıldı. Diğer cihazlar sayfayı yenileyince görür.');
-      toast('GitHub\'a yazıldı');
-    }catch(e){ say('Hata: '+e.message); }
-  });
-  $('#cfgDelToken').addEventListener('click',()=>{ lsDel(GH_KEY); setGhState(); $('#cfgToken').value=''; say('Token silindi.'); });
-  $('#cfgDelLocal').addEventListener('click',()=>{ lsDel(LOCAL_KEY); say('Yerel kopya silindi. Yenilemede depodaki dosya kullanılır.'); });
-}
-$('#btnCfg').addEventListener('click',openSettings);
-
 /* ---------- view mode ---------- */
 document.querySelectorAll('.vbtn').forEach(b=>b.addEventListener('click',()=>{
   document.body.dataset.view=b.dataset.v;
@@ -698,26 +581,6 @@ function validate(j){
   if(!Object.keys(j.kisiler).length) throw new Error('kisiler boş');
   return true;
 }
-$('#btnLoad').addEventListener('click',()=>$('#fileIn').click());
-$('#fileIn').addEventListener('change',e=>{
-  const f=e.target.files&&e.target.files[0]; if(!f) return;
-  const r=new FileReader();
-  r.onload=async()=>{
-    let j;
-    try{ j=JSON.parse(r.result); validate(j); }
-    catch(err){ toast('Okunamadı: '+err.message); return; }
-    DATA=j; if(!DATA.kisiler[current]) current=Object.keys(DATA.kisiler)[0];
-    saveLocal(DATA,false); setSrc('yüklenen dosya'); render();
-    if(!ghOn()){ toast('Yüklendi ve bu cihaza kaydedildi. GitHub yedeği kapalı.',3200); return; }
-    toast('Yüklendi, GitHub\'a yazılıyor…',3000);
-    try{
-      await ghPush(JSON.stringify(DATA,null,2),'Saglik verisi guncellendi (panel)');
-      saveLocal(DATA,true); setSrc('GitHub\'a yazıldı'); toast('GitHub\'a yazıldı ✓');
-    }catch(err){ toast('GitHub\'a yazılamadı: '+err.message,4500); }
-  };
-  r.onerror=()=>toast('Dosya okunamadı');
-  r.readAsText(f); e.target.value='';
-});
 $('#btnDl').addEventListener('click',()=>{
   const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json'});
   const a=document.createElement('a'), url=URL.createObjectURL(blob);
@@ -762,7 +625,7 @@ function fb(t,cb){
 /* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
    Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
    farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
-const APP_VER='2026-12-10f';
+const APP_VER='2026-12-10g';
 function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
 async function checkVersion(){
   try{
@@ -780,49 +643,20 @@ async function checkVersion(){
   return false;
 }
 async function loadData(){
-  let src='veri yok', remote=null, remoteSrc='', ghErr=null;
+  // Tek kaynak: depodaki saglik-verileri.json
+  let src='veri yok';
   DATA=null;
-  if(ghOn()){
-    try{ remote=await ghPull(); if(remote) remoteSrc='GitHub'; }
-    catch(e){ ghErr=e.message; }
-  }
-  if(!remote){
-    try{
-      const res=await fetch('saglik-verileri.json?nc='+Date.now(),{cache:'no-store'});
-      if(res.ok){ const j=await res.json(); validate(j); remote=j; remoteSrc='saglik-verileri.json'; }
-    }catch(_){ /* file:// veya dosya yok */ }
-  }
-
-  const local=readLocal();
-  if(remote && local && !local.pushed && norm(local.json)!==norm(remote)){
-    // Bu cihazda yuklenmis ama GitHub'a yazilamamis veri var: onu goster.
-    DATA=local.json; src='yerel kopya · GitHub\'a yazılmadı';
-  } else if(remote){
-    DATA=remote; src=remoteSrc;
-    if(local) lsDel(LOCAL_KEY); // depo guncel, yerel kopyaya gerek yok
-  } else if(local){
-    DATA=local.json; src='yerel kopya';
-  }
-  if(!DATA) DATA=JSON.parse(JSON.stringify(EMBEDDED));
-  if(ghErr) setTimeout(()=>toast('GitHub okunamadı: '+ghErr,4500),300);
+  try{
+    const res=await fetch('saglik-verileri.json?nc='+Date.now(),{cache:'no-store'});
+    if(res.ok){ const j=await res.json(); validate(j); DATA=j; src='saglik-verileri.json'; }
+  }catch(_){ /* file:// veya dosya yok */ }
+  if(!DATA){ DATA=JSON.parse(JSON.stringify(EMBEDDED)); toast('Veri okunamadı, bağlantıyı kontrol edip Yenile\'ye bas',4500); }
 
   if(!current || !DATA.kisiler[current]) current=Object.keys(DATA.kisiler)[0];
   setSrc(src);
   render();
 }
-$('#btnRefresh').addEventListener('click',()=>{
-  const L=readLocal();
-  if(L && !L.pushed){
-    openModal(`<div class="mh"><h2>Yerel kopya var</h2><button class="close" aria-label="Kapat">&times;</button></div>
-      <p class="muted" style="margin-top:8px">Bu cihazda daha önce <b>Yükle</b> ile seçilmiş ve GitHub'a yazılmamış bir dosya duruyor; panel depodaki güncel veri yerine onu gösteriyor.</p>
-      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-        <button class="btn" id="rfDel" type="button">Yerel kopyayı sil, depodakini göster</button>
-        <button class="btn" id="rfKeep" type="button">Sadece yenile</button></div>`);
-    $('#rfDel').addEventListener('click',()=>{ lsDel(LOCAL_KEY); hardReload(); });
-    $('#rfKeep').addEventListener('click',hardReload);
-  } else hardReload();
-});
-$('#srcTag').addEventListener('click',()=>{ const L=readLocal(); if(L&&!L.pushed) $('#btnRefresh').click(); });
+$('#btnRefresh').addEventListener('click',hardReload);
 $('#btnBell').addEventListener('click',openReminders);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',async()=>{

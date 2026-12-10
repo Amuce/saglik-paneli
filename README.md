@@ -12,7 +12,7 @@ Melis ve Muhammed için kişisel laboratuvar sonucu takip paneli. Tek dosyalık 
 
 Bu linke laptop ve telefondan girilebilir. iPhone'da Safari'de aç → Paylaş → **Ana Ekrana Ekle** dersen uygulama gibi tam ekran açılır.
 
-Repo private ise Pages, GitHub'ın ücretli planlarında çalışır. Sağlık verisi olduğu için repoyu private tutmak istersen ve Pages çalışmazsa: `index.html`'i telefona/bilgisayara indirip yerel açabilirsin — o durumda veriyi alt bardaki **Yükle** düğmesiyle verirsin.
+Repo private ise Pages, GitHub'ın ücretli planlarında çalışır. Sağlık verisi olduğu için repoyu private tutmak istersen ve Pages çalışmazsa: `index.html`'i telefona/bilgisayara indirip yerel açabilirsin (veri yine depodaki JSON'dan okunur).
 
 ## Kullanım
 
@@ -21,11 +21,12 @@ Repo private ise Pages, GitHub'ın ücretli planlarında çalışır. Sağlık v
 - Karta dokun → **grafik + tüm geçmiş kayıtlar**
 - 1 yıldan eski sonuçlar "1 yıldan eski" etiketi alır
 - **Oto / Mobil / Masaüstü** — görünüm modu. Oto ekran genişliğine göre kendisi ayarlar; istersen elle sabitle
-- **Yükle** — güncellenmiş JSON'u panele al
+- **Zil** — kontrol zamanı gelen tahliller (aralıklar JSON'daki `kontrolPlani` alanında)
+- **↻ Yenile** — sayfayı ve veriyi önbelleği atlayarak yeniden yükler
 - **İndir** — mevcut veriyi JSON olarak indir
 - **Özet** — tüm son değerleri panoya kopyalar; bir LLM'e yapıştırıp değerlendirme isteyebilirsin
 
-Veri bu depodaki `saglik-verileri.json` dosyasındadır; panel açılırken onu okur, bakmak için token gerekmez. **Yükle** ile verilen JSON'un depoya da yazılması için o cihazda bir kez **GitHub yedeği** ekranından fine-grained token gir (sadece `saglik-paneli`, Contents: Read and write).
+Veri bu depodaki `saglik-verileri.json` dosyasındadır; panel açılırken her seferinde onu okur, token gerekmez. Veriyi güncellemek için bu dosyayı depoda değiştirmek (commit) yeterli; panelden yükleme/yazma yoktur.
 
 ## Veri formatı
 
