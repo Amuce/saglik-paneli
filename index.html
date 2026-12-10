@@ -277,19 +277,20 @@ function rel(s){
   const y=Math.floor(days/365), m=Math.round((days%365)/30);
   return y+' yıl'+(m?' '+m+' ay':'')+' önce';
 }
-/* Kisinin en son tahlil tarihi: marker sonuclari + goruntuleme + tahlil:true isaretli notlar */
-function lastTestDate(p){
-  let best='';
-  const take=t=>{ if(parseD(t)&&t>best) best=t; };
-  Object.values(p.markerlar||{}).forEach(m=>(m.sonuclar||[]).forEach(r=>take(r.tarih)));
-  (p.goruntuleme||[]).forEach(g=>take(g.tarih));
-  (p.notlar||[]).forEach(n=>{ if(n.tahlil) take(n.tarih); });
-  return best||null;
+/* Kisinin son kan ve idrar tahlili: idrar_ ile baslayan markerlar idrar, digerleri kan sayilir */
+function lastTestDates(p){
+  const r={kan:null, idrar:null};
+  Object.entries(p.markerlar||{}).forEach(([k,m])=>{
+    const tur=k.startsWith('idrar_')?'idrar':'kan';
+    (m.sonuclar||[]).forEach(x=>{ if(parseD(x.tarih)&&(!r[tur]||x.tarih>r[tur])) r[tur]=x.tarih; });
+  });
+  return r;
 }
 function renderLastTests(){
+  const part=(ad,t)=>`${ad} <b title="${t?fmtD(t):''}">${t?rel(t):'—'}</b>`;
   $('#lastTests').innerHTML=Object.values(DATA.kisiler).map(p=>{
-    const t=lastTestDate(p);
-    return `<div>${esc(p.ad)} · son tahlil <b>${t?fmtD(t):'—'}</b>${t?` <span class="ago">(${rel(t)})</span>`:''}</div>`;
+    const d=lastTestDates(p);
+    return `<div>${esc(p.ad)} · ${part('kan',d.kan)} · ${part('idrar',d.idrar)}</div>`;
   }).join('');
 }
 /* ================= Kontrol hatirlatmalari (bildirim) ================= */
@@ -761,7 +762,7 @@ function fb(t,cb){
 /* Arayuz surumu: index.html her degistiginde bu deger de degistirilmeli.
    Ana ekran uygulamasi acilista/one geldiginde sunucudaki surumle karsilastirir;
    farkliysa onbellegi atlayarak sayfayi yeniden yukler. */
-const APP_VER='2026-12-10d';
+const APP_VER='2026-12-10e';
 function hardReload(){ location.replace(location.pathname+'?v='+Date.now()+location.hash); }
 async function checkVersion(){
   try{

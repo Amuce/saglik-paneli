@@ -9,7 +9,8 @@
       "Marker anahtarlari kucuk harf + alt cizgi: vitamin_d, tsh, magnezyum",
       "Farkli laboratuvarlar farkli birim kullanabilir; ayni markerdaki tum kayitlar tek birime normalize edilmelidir (ornek: g/L -> g/dL, mg/dL -> mg/L). Cevrilen kayitlarda orijinal deger 'not' alanina yazilir.",
       "Her kayit kendi refDusuk/refYuksek degerini tasiyabilir; yoksa markerin varsayilani kullanilir",
-      "sonuclar dizisi sirali olmak zorunda degil; arayuz tarihe gore kendisi siralar"
+      "sonuclar dizisi sirali olmak zorunda degil; arayuz tarihe gore kendisi siralar",
+      "Anahtari idrar_ ile baslayan markerlar idrar tetkiki sayilir (baslikta 'son idrar'); digerleri kan tahlili"
     ],
     "alanlar": {
       "kisiler": "Kisi anahtari -> kisi nesnesi",
@@ -31,7 +32,7 @@
       "sonuclar[].lab": "OPSIYONEL. Laboratuvar adi",
       "sonuclar[].not": "OPSIYONEL. Serbest not",
       "kisiler.*.kilo": "[{ tarih, deger }] - kg cinsinden number",
-      "kisiler.*.notlar": "[{ tarih, metin, tahlil? }] - tahlil:true olan notun tarihi 'son tahlil' hesabina girer (sayisal marker uretmeyen tahliller icin, ornek: tam idrar)",
+      "kisiler.*.notlar": "[{ tarih, metin }]",
       "kisiler.*.goruntuleme": "OPSIYONEL. [{ tarih, tarihTahmini (bool), tetkik, kurum, klinik, protokol, sonuc, bulgular }] - USG/BT/endoskopi raporlari",
       "kisiler.*.aileOykusu": "OPSIYONEL. string[] - aile hastalik oykusu",
       "kisiler.*.boy": "OPSIYONEL. cm cinsinden number",
@@ -4251,8 +4252,7 @@
         },
         {
           "tarih": "2026-10-13",
-          "metin": "Istinye Universitesi - tam idrar tetkiki + idrar kulturu. e-Nabiz 'Degerler Normal' gosteriyor ancak idrarda lokosit +++ (mikroskopi 58/HPF) ve eritrosit ++ (mikroskopi 44/HPF), gorunum hafif bulanik; nitrit, protein, glukoz, keton negatif, dansite 1010, pH 6. Idrar kulturunde ureme olmadi. Sonuc hekimle degerlendirilmeli; kontrol idrar tetkiki sorulabilir.",
-          "tahlil": true
+          "metin": "Istinye Universitesi - tam idrar tetkiki + idrar kulturu. e-Nabiz 'Degerler Normal' gosteriyor ancak idrarda lokosit +++ (mikroskopi 58/HPF) ve eritrosit ++ (mikroskopi 44/HPF), gorunum hafif bulanik; nitrit, protein, glukoz, keton negatif, dansite 1010, pH 6. Idrar kulturunde ureme olmadi. Sonuc hekimle degerlendirilmeli; kontrol idrar tetkiki sorulabilir."
         }
       ]
     }
