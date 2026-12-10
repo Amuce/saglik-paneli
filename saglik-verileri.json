@@ -4275,8 +4275,8 @@
           "ferritin"
         ],
         "normalAy": 24,
-        "anormalAy": 9,
-        "neden": "Normalse 2 yilda bir; dusukse ~9 ayda kontrol"
+        "anormalAy": 12,
+        "neden": "Normalse 2 yilda bir; dusukse yilda bir"
       },
       "hemogram": {
         "etiket": "Hemogram",
@@ -4342,8 +4342,8 @@
           "trigliserit"
         ],
         "normalAy": 60,
-        "anormalAy": 24,
-        "neden": "Normalse 5 yilda bir; sinirdaysa 2 yilda bir"
+        "anormalAy": 12,
+        "neden": "Normalse 5 yilda bir; yuksekse yilda bir"
       },
       "seker": {
         "etiket": "Kan sekeri (HbA1c / aclik)",
@@ -4388,8 +4388,8 @@
         },
         "lipid": {
           "normalAy": 24,
-          "anormalAy": 24,
-          "neden": "LDL sinirda: 2 yilda bir"
+          "anormalAy": 12,
+          "neden": "LDL sinirda: normalse 2 yilda bir, yuksekse yilda bir"
         },
         "karaciger_usg": {
           "etiket": "Batin USG (karaciger)",
@@ -4405,8 +4405,8 @@
             "dhea_s"
           ],
           "normalAy": null,
-          "anormalAy": 24,
-          "neden": "Yuksek cikmisti; 2 yilda bir kontrol (hekim aksini soylemediyse)"
+          "anormalAy": 12,
+          "neden": "Yuksek cikmisti; yilda bir kontrol (hekim aksini soylemediyse)"
         }
       }
     }
