@@ -2505,6 +2505,38 @@
               "not": "Lenfosit %34.4"
             }
           ]
+        },
+        "idrar_lokosit": {
+          "etiket": "Idrar Lokosit (mikroskopi)",
+          "birim": "/HPF",
+          "refDusuk": 0,
+          "refYuksek": 5,
+          "aciklama": "Tam idrar tetkiki, mikroskopi. Lab raporunda mikroskopi icin referans yazmiyor; genel kabul goren ust sinir kullanildi.",
+          "sonuclar": [
+            {
+              "tarih": "2026-11-09",
+              "deger": 0,
+              "refDusuk": 0,
+              "refYuksek": 5,
+              "lab": "Istinye Universitesi"
+            }
+          ]
+        },
+        "idrar_eritrosit": {
+          "etiket": "Idrar Eritrosit (mikroskopi)",
+          "birim": "/HPF",
+          "refDusuk": 0,
+          "refYuksek": 2,
+          "aciklama": "Tam idrar tetkiki, mikroskopi. Lab raporunda mikroskopi icin referans yazmiyor; genel kabul goren ust sinir kullanildi.",
+          "sonuclar": [
+            {
+              "tarih": "2026-11-09",
+              "deger": 0,
+              "refDusuk": 0,
+              "refYuksek": 2,
+              "lab": "Istinye Universitesi"
+            }
+          ]
         }
       },
       "kilo": [
@@ -4144,6 +4176,48 @@
               "refYuksek": 0.89,
               "lab": "Istinye Universitesi",
               "not": "Folikuler faz referansi"
+            }
+          ]
+        },
+        "idrar_lokosit": {
+          "etiket": "Idrar Lokosit (mikroskopi)",
+          "birim": "/HPF",
+          "refDusuk": 0,
+          "refYuksek": 5,
+          "aciklama": "Tam idrar tetkiki, mikroskopi. Lab raporunda mikroskopi icin referans yazmiyor; genel kabul goren ust sinir kullanildi.",
+          "sonuclar": [
+            {
+              "tarih": "2026-10-13",
+              "deger": 58,
+              "refDusuk": 0,
+              "refYuksek": 5,
+              "lab": "Istinye Universitesi",
+              "not": "Yuksek; strip lokosit +++, nitrit negatif, idrar kulturunde ureme yok"
+            }
+          ]
+        },
+        "idrar_eritrosit": {
+          "etiket": "Idrar Eritrosit (mikroskopi)",
+          "birim": "/HPF",
+          "refDusuk": 0,
+          "refYuksek": 2,
+          "aciklama": "Tam idrar tetkiki, mikroskopi. Lab raporunda mikroskopi icin referans yazmiyor; genel kabul goren ust sinir kullanildi.",
+          "sonuclar": [
+            {
+              "tarih": "2025-10-26",
+              "deger": 9,
+              "refDusuk": 0,
+              "refYuksek": 2,
+              "lab": "Ondokuz Mayis Universitesi",
+              "not": "Acil basvuru; notlardan aktarildi"
+            },
+            {
+              "tarih": "2026-10-13",
+              "deger": 44,
+              "refDusuk": 0,
+              "refYuksek": 2,
+              "lab": "Istinye Universitesi",
+              "not": "Yuksek; strip eritrosit ++"
             }
           ]
         }
