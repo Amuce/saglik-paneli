@@ -34,6 +34,10 @@
   .dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex:none}
   h1{font-size:24px;font-weight:700;letter-spacing:-.02em}
   .sub{color:var(--ink-soft);font-size:12px;margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .lastTests{flex-basis:100%;display:flex;flex-direction:column;gap:2px;margin-bottom:3px}
+  .lastTests div{font-size:12.5px}
+  .lastTests b{color:var(--ink)}
+  .lastTests .ago{font-family:var(--mono);font-size:10.5px;opacity:.8}
   .src{font-family:var(--mono);font-size:10.5px;padding:2px 7px;border-radius:20px;background:var(--surface-2);border:1px solid var(--line)}
   .lnk{font:inherit;font-size:11.5px;color:var(--teal);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline;-webkit-tap-highlight-color:transparent}
 
@@ -164,7 +168,7 @@
 <header>
   <div class="brand"><span class="dot"></span><h1>Sağlık Paneli</h1></div>
   <div class="sub">
-    <span id="who">Melis &amp; Muhammed</span> · güncelleme <b id="lastUpd">—</b>
+    <div class="lastTests" id="lastTests"></div>
     <span class="src" id="srcTag">—</span>
     <button class="lnk" id="btnCfg" type="button">GitHub yedeği: <b id="ghState">kapalı</b></button>
   </div>
@@ -247,6 +251,21 @@ function rel(s){
   if(days<365) return Math.round(days/30)+' ay önce';
   const y=Math.floor(days/365), m=Math.round((days%365)/30);
   return y+' yıl'+(m?' '+m+' ay':'')+' önce';
+}
+/* Kisinin en son tahlil tarihi: marker sonuclari + goruntuleme + tahlil:true isaretli notlar */
+function lastTestDate(p){
+  let best='';
+  const take=t=>{ if(parseD(t)&&t>best) best=t; };
+  Object.values(p.markerlar||{}).forEach(m=>(m.sonuclar||[]).forEach(r=>take(r.tarih)));
+  (p.goruntuleme||[]).forEach(g=>take(g.tarih));
+  (p.notlar||[]).forEach(n=>{ if(n.tahlil) take(n.tarih); });
+  return best||null;
+}
+function renderLastTests(){
+  $('#lastTests').innerHTML=Object.values(DATA.kisiler).map(p=>{
+    const t=lastTestDate(p);
+    return `<div>${esc(p.ad)} · son tahlil <b>${t?fmtD(t):'—'}</b>${t?` <span class="ago">(${rel(t)})</span>`:''}</div>`;
+  }).join('');
 }
 function ageDays(s){ const d=parseD(s); return d? Math.round((new Date()-d)/86400000) : null; }
 function sortRows(a){ return [...(a||[])].filter(r=>parseD(r.tarih)&&num(r.deger)!==null)
@@ -478,8 +497,7 @@ function renderFamily(){
   $('#famBlock').innerHTML=f.map(t=>`<div class="note">${esc(t)}</div>`).join('');
 }
 function render(){
-  $('#lastUpd').textContent=(DATA.meta&&DATA.meta.sonGuncelleme)||'—';
-  $('#who').textContent=Object.values(DATA.kisiler).map(p=>p.ad).join(' & ');
+  renderLastTests();
   setGhState();
   renderPeople(); renderMarkers(); renderImaging(); renderFamily(); renderMeds(); renderWeight(); renderNotes();
 }

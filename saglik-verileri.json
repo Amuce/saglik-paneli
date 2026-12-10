@@ -31,16 +31,16 @@
       "sonuclar[].lab": "OPSIYONEL. Laboratuvar adi",
       "sonuclar[].not": "OPSIYONEL. Serbest not",
       "kisiler.*.kilo": "[{ tarih, deger }] - kg cinsinden number",
-      "kisiler.*.notlar": "[{ tarih, metin }]",
+      "kisiler.*.notlar": "[{ tarih, metin, tahlil? }] - tahlil:true olan notun tarihi 'son tahlil' hesabina girer (sayisal marker uretmeyen tahliller icin, ornek: tam idrar)",
       "kisiler.*.goruntuleme": "OPSIYONEL. [{ tarih, tarihTahmini (bool), tetkik, kurum, klinik, protokol, sonuc, bulgular }] - USG/BT/endoskopi raporlari",
       "kisiler.*.aileOykusu": "OPSIYONEL. string[] - aile hastalik oykusu",
       "kisiler.*.boy": "OPSIYONEL. cm cinsinden number"
     }
   },
   "meta": {
-    "sonGuncelleme": "2026-11-10",
-    "kaynak": "e-Nabiz PDF disari aktarimlari (Mart 2025 - Kasim 2026) + Medicana Camlica lab raporu (10.08.2026) + Medipol Mega ve Istinye Universitesi goruntuleme/endoskopi raporlari (Subat-Kasim 2026)",
-    "not": "Muhammed: 17 e-Nabiz raporu (Mart 2025 - Kasim 2026; son: 09.11.2026 Istinye Universitesi) + 10.08.2026 Medicana Camlica check-up (selenyum, lipaz, amilaz, LDH, TIBC dahil tum panel islendi). Melis: 11 e-Nabiz raporu (Ocak 2025 - Mart 2026), kadin referans araliklariyla."
+    "sonGuncelleme": "2026-12-10",
+    "kaynak": "e-Nabiz PDF disari aktarimlari (Ocak 2025 - Kasim 2026) + Medicana Camlica lab raporu (10.08.2026) + Medipol Mega ve Istinye Universitesi goruntuleme/endoskopi raporlari (Subat-Kasim 2026)",
+    "not": "Muhammed: 17 e-Nabiz raporu (Mart 2025 - Kasim 2026; son: 09.11.2026 Istinye Universitesi) + 10.08.2026 Medicana Camlica check-up (selenyum, lipaz, amilaz, LDH, UIBC dahil tum panel islendi). Melis: 12 e-Nabiz raporu (Ocak 2025 - Ekim 2026; son: 13.10.2026 Istinye idrar tetkiki), kadin referans araliklariyla."
   },
   "kisiler": {
     "muhammed": {
@@ -873,9 +873,9 @@
             },
             {
               "tarih": "2026-11-09",
-              "deger": 5.0,
+              "deger": 5,
               "refDusuk": 3.5,
-              "refYuksek": 5.0,
+              "refYuksek": 5,
               "lab": "Istinye Universitesi",
               "not": "Ust sinirda"
             }
@@ -2288,19 +2288,20 @@
             }
           ]
         },
-        "tibc": {
-          "etiket": "Demir Baglama Kapasitesi (TIBC)",
+        "uibc": {
+          "etiket": "Doymamis Demir Baglama Kapasitesi (UIBC)",
           "birim": "ug/dL",
           "refDusuk": 250,
           "refYuksek": 450,
-          "aciklama": "Transferrin satürasyonu ~%43 (Demir 137 / TIBC 316)",
+          "aciklama": "Lab raporunda UIBC olarak verilmis. TIBC = Demir + UIBC = 137 + 316 = 453 ug/dL; transferrin saturasyonu ~%30 (137/453)",
           "sonuclar": [
             {
               "tarih": "2026-08-10",
               "deger": 316,
               "refDusuk": 250,
               "refYuksek": 450,
-              "lab": "Medicana Camlica"
+              "lab": "Medicana Camlica",
+              "not": "Raporda 'Demir baglama kapasitesi (UIBC)'; hesaplanan TIBC ~453"
             }
           ]
         },
@@ -2539,7 +2540,7 @@
         },
         {
           "tarih": "2026-08-10",
-          "metin": "Medicana Camlica check-up (Uz.Dr. Engin Yurt, Ic Hastaliklari). Tiroid antikorlari yuksek seyrediyor: Anti-TPO 164.86 (ref 0-5.61), Anti-Tg 96.95 (ref 0-4.11); TSH 2.0 ve sT3/sT4 normal, Euthyrox ile otiroid. Karaciger enzimleri yuksek ve artis egiliminde: ALT 70 (ref <45), AST 43 (ref 11-34); GGT/ALP/bilirubin normal. Urik asit 7.8 ile sinirin hemen ustunde. D vitamini 47.4 (yukleme kuru sonrasi yeterli). Ilk kez bakilan degerler: Selenyum 96 ug/L (ref 63-160, normal), lipaz, amilaz, LDH, TIBC - hepsi normal. Cinko 84.2 normal, ferritin 34.91 normal-alt bandda. Gaita mikroskopisi: parazit/kist/yumurta gorulmedi, kanda-mukus yok. PDW 17.1 hafif yuksek (klinik onemi sinirli)."
+          "metin": "Medicana Camlica check-up (Uz.Dr. Engin Yurt, Ic Hastaliklari). Tiroid antikorlari yuksek seyrediyor: Anti-TPO 164.86 (ref 0-5.61), Anti-Tg 96.95 (ref 0-4.11); TSH 2.0 ve sT3/sT4 normal, Euthyrox ile otiroid. Karaciger enzimleri yuksek ve artis egiliminde: ALT 70 (ref <45), AST 43 (ref 11-34); GGT/ALP normal (bilirubine bakilmadi). Urik asit 7.8 ile sinirin hemen ustunde. D vitamini 47.4 (yukleme kuru sonrasi yeterli). Ilk kez bakilan degerler: Selenyum 96 ug/L (ref 63-160, normal), lipaz, amilaz, LDH, UIBC (TIBC ~453, transferrin sat. ~%30) - hepsi normal. Cinko 84.2 normal, ferritin 34.91 normal-alt bandda. Gaita mikroskopisi: parazit/kist/yumurta gorulmedi, kanda-mukus yok. PDW 17.1 hafif yuksek (klinik onemi sinirli)."
         },
         {
           "tarih": "2026-11-09",
@@ -2909,7 +2910,7 @@
               "refDusuk": 0.04,
               "refYuksek": 0.36,
               "lab": "Istinye Universitesi",
-              "not": "Yuksek"
+              "not": "Yuksek; EOS % 6.7 (ref 0.7-5.8)"
             }
           ],
           "aciklama": "Bircok olcumde referans ustunde; alerjik egilim acisindan hekime sorulabilir"
@@ -3653,6 +3654,37 @@
             }
           ]
         },
+        "hct": {
+          "etiket": "Hematokrit (HCT)",
+          "birim": "%",
+          "refDusuk": 34.1,
+          "refYuksek": 44.9,
+          "sonuclar": [
+            {
+              "tarih": "2026-03-04",
+              "deger": 40.1,
+              "refDusuk": 34.1,
+              "refYuksek": 44.9,
+              "lab": "Istinye Universitesi"
+            }
+          ]
+        },
+        "rdw": {
+          "etiket": "RDW",
+          "birim": "%",
+          "refDusuk": 11.7,
+          "refYuksek": 14.4,
+          "sonuclar": [
+            {
+              "tarih": "2026-03-04",
+              "deger": 11.6,
+              "refDusuk": 11.7,
+              "refYuksek": 14.4,
+              "lab": "Istinye Universitesi",
+              "not": "RDW-CV; sinirin hemen altinda, klinik onemi yok. RDW-SD 37.4 (ref 36.4-46.3)"
+            }
+          ]
+        },
         "lenfosit": {
           "etiket": "Lenfosit (Mutlak)",
           "birim": "10^3/uL",
@@ -4140,7 +4172,12 @@
         },
         {
           "tarih": "2026-03-04",
-          "metin": "Eozinofil birden fazla olcumde referans ustunde (0.42-0.44). Alerjik egilim acisindan degerlendirilebilir."
+          "metin": "Eozinofil birden fazla olcumde referans ustunde (0.42-0.44). Alerjik egilim acisindan degerlendirilebilir. | 04.03.2026 Istinye: e-Nabiz'daki 3 referans disi deger: EOS# 0.42 (ref 0.04-0.36), EOS % 6.7 (ref 0.7-5.8), RDW-CV 11.6 (ref 11.7-14.4, sinirin hemen alti, onemsiz). Hemogramin geri kalani normal (MCH 29.4, MCHC 33.4, BASO 0.06 / %1.0, MON %7.4, PCT 0.30, PDW 12.1, MPV 10.3). ALT 4, CRP <0.10 mg/dL."
+        },
+        {
+          "tarih": "2026-10-13",
+          "metin": "Istinye Universitesi - tam idrar tetkiki + idrar kulturu. e-Nabiz 'Degerler Normal' gosteriyor ancak idrarda lokosit +++ (mikroskopi 58/HPF) ve eritrosit ++ (mikroskopi 44/HPF), gorunum hafif bulanik; nitrit, protein, glukoz, keton negatif, dansite 1010, pH 6. Idrar kulturunde ureme olmadi. Sonuc hekimle degerlendirilmeli; kontrol idrar tetkiki sorulabilir.",
+          "tahlil": true
         }
       ]
     }
